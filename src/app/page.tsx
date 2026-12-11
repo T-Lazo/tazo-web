@@ -10,11 +10,11 @@ export default function Home() {
       <JumpNav />
       <Hero />
       <Journey />
-      {/* Slides up over the pinned journey; the soft top edge lets the journey dissolve into it.
-          At least a full screen tall so short tabs (e.g. Socials) still cover the journey's last frame. */}
+      {/* Rises smoothly as the journey unpins; the soft top edge keeps the seam subtle.
+          At least a full screen tall so short tabs (e.g. Socials) fill the viewport. */}
       <div
         id={TABS_SECTION_ID}
-        className="relative z-30 min-h-[100svh] bg-canvas before:pointer-events-none before:absolute before:inset-x-0 before:-top-40 before:h-40 before:bg-gradient-to-b before:from-transparent before:to-canvas"
+        className="relative z-30 min-h-[100svh] bg-canvas before:pointer-events-none before:absolute before:inset-x-0 before:-top-20 before:h-20 before:bg-gradient-to-b before:from-transparent before:to-canvas"
       >
         <TabbedInterface />
       </div>

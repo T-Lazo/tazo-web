@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+
 const bio = `I'm TJ Lazo, a 3rd Year Immersive Software Engineering student at the University of Limerick.
 I've interned at Analog Devices and Avtrain. I love learning new skills and meeting new people to learn from and connect with.
 Hope you enjoy my website!`
@@ -57,6 +61,8 @@ const education: TimelineItem[] = [
 ]
 
 export default function About() {
+  const reduce = useReducedMotion() ?? false;
+
   return (
     <div className="flex flex-col gap-14">
 
@@ -67,7 +73,11 @@ export default function About() {
       </div>
 
       {/* Cinematography video snippet — add your clip to /public/clip.mp4 */}
-      <div className="w-full md:w-9/10 mx-auto aspect-video rounded-lg overflow-hidden border border-edge bg-surface opacity-67 hover:opacity-90 transition-opacity duration-300">
+      <motion.div
+        className="w-full md:w-9/10 mx-auto aspect-video rounded-lg overflow-hidden border border-edge bg-surface opacity-67 hover:opacity-90 transition-opacity duration-300"
+        whileHover={reduce ? undefined : { scale: 1.035 }}
+        transition={{ type: "spring", stiffness: 220, damping: 14, mass: 0.8 }}
+      >
         <video
           className="w-full h-full object-cover"
           autoPlay
@@ -77,7 +87,7 @@ export default function About() {
         >
           <source src="/clip.mp4" type="video/mp4" />
         </video>
-      </div>
+      </motion.div>
 
       {/* Skills */}
       <div>
