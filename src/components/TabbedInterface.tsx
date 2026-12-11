@@ -1,32 +1,30 @@
 "use client";
 
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { tabs } from "@/data/tabs";
+import { setUrlTab, useActiveTab } from "@/hooks/useActiveTab";
 import About from "./About";
 import Projects from "./Projects";
 import Socials from "./Socials";
 
-const tabs = [
-  { id: "about",    label: "About"    },
-  { id: "projects", label: "Projects" },
-  { id: "socials",  label: "Socials"  },
-] as const;
-
-type TabId = typeof tabs[number]["id"];
-
 export default function TabbedInterface() {
-  const [activeTab, setActiveTab] = useState<TabId>("about");
+  const activeTab = useActiveTab();
 
   return (
     <div className="w-full max-w-3xl mx-auto px-6 pt-20 pb-32">
 
       {/* Tab bar */}
-      <div className="flex gap-8 border-b border-edge mb-14">
+      <div role="tablist" aria-label="Portfolio sections" className="flex gap-8 border-b border-edge mb-14">
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className="relative pb-4 text-sm font-medium outline-none cursor-pointer"
+            id={`tab-${tab.id}`}
+            role="tab"
+            type="button"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`panel-${tab.id}`}
+            onClick={() => setUrlTab(tab.id, "replace")}
+            className="relative pb-4 text-sm font-medium outline-none cursor-pointer focus-visible:ring-1 focus-visible:ring-accent/60 rounded-sm"
           >
             <span
               className={`transition-colors duration-200 ${
@@ -51,6 +49,9 @@ export default function TabbedInterface() {
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
+          id={`panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${activeTab}`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
