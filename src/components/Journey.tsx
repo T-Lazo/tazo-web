@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   animate,
   AnimatePresence,
@@ -35,6 +35,61 @@ const endIndex = found === -1 ? markers.length - 1 : found;
 
 const { ball, camera, photos: photoConfig, arrival, magnet } = journeyConfig;
 const tint = journeyConfig.accent;
+
+const BALL_CANVAS_STYLE = { width: "100%", height: "100%" } as const;
+const BALL_FALLBACK_BG = `radial-gradient(circle at 35% 30%, ${ball.shader.color3} 0%, ${ball.shader.color1} 55%, ${ball.shader.color2} 100%)`;
+
+// Memoized so scroll-driven state updates in Journey (year, atStart, atEnd) never re-render
+// ShaderGradient — which otherwise disposes and recompiles its Three.js material on every render.
+const BallShader = memo(function BallShader() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [remountKey, setRemountKey] = useState(0);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let canvas: HTMLCanvasElement | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      timer = setTimeout(() => setRemountKey((k) => k + 1), 250);
+    };
+
+    const bind = () => {
+      const next = host.querySelector("canvas");
+      if (next === canvas) return;
+      canvas?.removeEventListener("webglcontextlost", onLost);
+      canvas = next;
+      canvas?.addEventListener("webglcontextlost", onLost);
+    };
+
+    bind();
+    const observer = new MutationObserver(bind);
+    observer.observe(host, { childList: true, subtree: true });
+
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      canvas?.removeEventListener("webglcontextlost", onLost);
+    };
+  }, [remountKey]);
+
+  return (
+    <div ref={hostRef} className="size-full">
+      <ShaderGradientCanvas
+        key={remountKey}
+        style={BALL_CANVAS_STYLE}
+        lazyLoad={false}
+        pixelDensity={2}
+        pointerEvents="none"
+      >
+        <ShaderGradient {...ball.shader} />
+      </ShaderGradientCanvas>
+    </div>
+  );
+});
 
 // The ball starts this far below the top of the journey's frame. The frame overlaps the hero
 // by the same amount, so on load the ball sits half-hidden on the hero's bottom edge.
@@ -327,19 +382,18 @@ export default function Journey() {
   useMotionValueEvent(travelled, "change", sync);
   useMotionValueEvent(geoMV, "change", sync);
 
-  // Pin length: rise to centre + travel the road + a short hold on the last stop
-  // Pin length: rise to centre + travel the road + a short rest on the last stop + one more
-  // screen, during which the next section slides up over the still-pinned journey.
+  // Pin length: rise to centre + travel the road + a short rest on the last stop, then unpin so
+  // the last milestone scrolls away naturally as the next section rises into view.
   const rest = journeyConfig.endRest;
   const sectionHeight = geo
     ? reduce
       ? geo.height + START
-      : journeyConfig.segmentScroll * geo.vh * (endIndex + 1) + geo.vh * 1.5 + START + rest * geo.vh
+      : journeyConfig.segmentScroll * geo.vh * (endIndex + 1) + geo.vh * 0.5 + START + rest * geo.vh
     : undefined;
 
-  // The next section overlaps the journey's last screen so it can cover it (see page.tsx).
-  // Reduced motion has no pin, so there it just starts a little below the last milestone.
-  const bottomOverlap = geo ? (reduce ? geo.vh - 100 : geo.vh) : 0;
+  // Overlap just the empty lower band below the last milestone so the transition into the next
+  // section stays tight (and scrolling back up from it reaches the ball quickly).
+  const bottomOverlap = geo ? (reduce ? geo.vh - 100 : geo.vh * 0.4) : 0;
 
   const size = geo?.mobile ? ball.mobileSize : ball.size;
 
@@ -422,15 +476,12 @@ export default function Journey() {
                   />
                 )}
                 {/* isolate + mask keeps the WebGL canvas clipped to a circle in Safari too */}
-                <div className="relative size-full overflow-hidden rounded-full isolate [mask-image:radial-gradient(white,black)]" data-preload="canvas">
-                  <ShaderGradientCanvas
-                    style={{ width: "100%", height: "100%" }}
-                    lazyLoad={false}
-                    pixelDensity={2}
-                    pointerEvents="none"
-                  >
-                    <ShaderGradient {...ball.shader} />
-                  </ShaderGradientCanvas>
+                <div
+                  className="relative size-full overflow-hidden rounded-full isolate [mask-image:radial-gradient(white,black)]"
+                  style={{ background: BALL_FALLBACK_BG }}
+                  data-preload="canvas"
+                >
+                  <BallShader />
                   {ball.shadow > 0 && (
                     <>
                       {/* Sphere shading: highlight top-left, falling off to near-black */}

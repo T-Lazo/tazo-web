@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import { useState, useEffect } from "react";
+import { memo, useState, useEffect } from "react";
 import { useLoader, type HeadlineGlide } from "@/components/loader/Loader";
 
 const ShaderGradientCanvas = dynamic(
@@ -14,6 +14,39 @@ const ShaderGradient = dynamic(
   () => import("@shadergradient/react").then((m) => m.ShaderGradient),
   { ssr: false }
 );
+
+const HERO_CANVAS_STYLE = { width: "100%", height: "100%" } as const;
+
+// Memoized so the 2.2s phrase rotation in Hero doesn't dispose and recompile the shader material.
+const HeroShader = memo(function HeroShader() {
+  return (
+    <ShaderGradientCanvas style={HERO_CANVAS_STYLE} lazyLoad={false}>
+      <ShaderGradient
+        type="waterPlane"
+        animate="on"
+        uTime={0.2}
+        uStrength={2.5}
+        uDensity={1.2}
+        uFrequency={5.5}
+        uAmplitude={0}
+        positionX={0}
+        positionY={0.9}
+        positionZ={0}
+        rotationX={50}
+        rotationY={0}
+        rotationZ={-60}
+        color1="#0D1A14"
+        color2="#1D6142"
+        color3="#060E09"
+        brightness={1.1}
+        lightType="3d"
+        envPreset="city"
+        grain="on"
+        cameraZoom={1}
+      />
+    </ShaderGradientCanvas>
+  );
+});
 
 const stagger = {
   hidden: {},
@@ -120,31 +153,7 @@ export default function Hero() {
       {/* ShaderGradient — full bleed background */}
       <div className="absolute inset-0 z-0 pointer-events-none" data-preload="canvas">
         {/* lazyLoad off: otherwise the canvas unmounts off-screen and restarts on scroll back */}
-        <ShaderGradientCanvas style={{ width: "100%", height: "100%" }} lazyLoad={false}>
-          <ShaderGradient
-            type="waterPlane"
-            animate="on"
-            uTime={0.2}
-            uStrength={2.5}
-            uDensity={1.2}
-            uFrequency={5.5}
-            uAmplitude={0}
-            positionX={0}
-            positionY={0.9}
-            positionZ={0}
-            rotationX={50}
-            rotationY={0}
-            rotationZ={-60}
-            color1="#0D1A14"
-            color2="#1D6142"
-            color3="#060E09"
-            brightness={1.1}
-            lightType="3d"
-            envPreset="city"
-            grain="on"
-            cameraZoom={1}
-          />
-        </ShaderGradientCanvas>
+        <HeroShader />
       </div>
 
       {/* Dark vignette overlay for text readability */}
