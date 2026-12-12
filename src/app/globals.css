@@ -4,9 +4,10 @@
   /* Palette */
   --color-canvas:  #0D1A14;
   --color-surface: #141F18;
-  --color-edge:    #1E2E24;
-  --color-accent:  #1D6142;
-  --color-body:    #E8E8E8;
+  --color-edge:        #1E2E24;
+  --color-accent:      #1D6142;
+  --color-accent-text: #46A377;
+  --color-body:        #E8E8E8;
   --color-dim:     #8A9E93;
   --color-white:   #FFFFFF;
 
@@ -21,13 +22,15 @@
   --foreground: var(--color-body);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-  color: var(--color-white);
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    color: var(--color-white);
+  }
 }
