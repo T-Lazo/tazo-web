@@ -13,6 +13,7 @@ import {
 import { ArrowUp } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { useLoader } from "@/components/loader/Loader";
+import Magnet from "@/components/bits/Magnet";
 import { tabs, TABS_SECTION_ID, parseTabHash, type TabId } from "@/data/tabs";
 import { clearUrlTab, setUrlTab, useActiveTab } from "@/hooks/useActiveTab";
 
@@ -128,15 +129,17 @@ export default function JumpNav() {
       >
         {pastHero && (
           <>
-            <button
-              type="button"
-              onClick={handleTop}
-              aria-label="Back to top"
-              title="Back to top"
-              className="flex items-center justify-center rounded-full p-1.5 text-dim hover:text-white transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
-            >
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
+            <Magnet padding={22} magnetStrength={4} maxOffset={5}>
+              <button
+                type="button"
+                onClick={handleTop}
+                aria-label="Back to top"
+                title="Back to top"
+                className="flex items-center justify-center rounded-full p-1.5 text-dim hover:text-white transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+              </button>
+            </Magnet>
             <span aria-hidden className="h-3 w-px bg-edge" />
           </>
         )}

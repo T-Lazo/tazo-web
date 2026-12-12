@@ -1,5 +1,6 @@
 import { Github, Linkedin, Mail, ArrowUpRight } from "lucide-react";
 import { site } from "@/data/site";
+import SpotlightCard from "@/components/bits/SpotlightCard";
 
 const socials = [
   {
@@ -27,22 +28,31 @@ export default function Socials() {
     <section className="flex flex-col gap-3 py-2">
       <p className="text-xs tracking-[0.2em] uppercase text-accent font-sans mb-5">Connect</p>
       {socials.map((social) => (
-        <a
+        <SpotlightCard
           key={social.label}
-          href={social.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between p-4 rounded-xl border border-edge bg-surface hover:border-accent/50 hover:bg-edge transition-all duration-200 group"
+          spotlightColor="#1D6142"
+          intensity={0.22}
+          borderGlow={0.65}
+          proximity={70}
+          spotlightSize={240}
+          className="rounded-xl"
         >
-          <div className="flex items-center gap-4">
-            <social.icon className="w-4 h-4 text-dim group-hover:text-white transition-colors" />
-            <div>
-              <p className="text-white text-sm font-medium font-sans">{social.label}</p>
-              <p className="text-dim text-xs font-sans">{social.handle}</p>
+          <a
+            href={social.href}
+            target={social.href.startsWith("mailto:") ? undefined : "_blank"}
+            rel={social.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+            className="flex items-center justify-between p-4 group"
+          >
+            <div className="flex items-center gap-4">
+              <social.icon className="w-4 h-4 text-dim group-hover:text-white transition-colors" />
+              <div>
+                <p className="text-white text-sm font-medium font-sans">{social.label}</p>
+                <p className="text-dim text-xs font-sans">{social.handle}</p>
+              </div>
             </div>
-          </div>
-          <ArrowUpRight className="w-4 h-4 text-dim opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all duration-200" />
-        </a>
+            <ArrowUpRight className="w-4 h-4 text-dim opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all duration-200" />
+          </a>
+        </SpotlightCard>
       ))}
     </section>
   )
