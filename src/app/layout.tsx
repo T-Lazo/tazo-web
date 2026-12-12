@@ -23,9 +23,6 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
   alternates: { canonical: "/" },
-  icons: {
-    icon: "/favicon.ico",
-  },
   // Link preview cards; the image itself comes from app/opengraph-image.tsx
   openGraph: {
     type: "profile",

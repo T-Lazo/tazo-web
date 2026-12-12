@@ -1,12 +1,14 @@
 import Hero from "@/components/Hero";
 import Journey from "@/components/Journey";
 import JumpNav from "@/components/JumpNav";
+import LogoMark from "@/components/LogoMark";
 import TabbedInterface from "@/components/TabbedInterface";
 import { TABS_SECTION_ID } from "@/data/tabs";
 
 export default function Home() {
   return (
     <main className="min-h-screen">
+      <LogoMark />
       <JumpNav />
       <Hero />
       <Journey />
