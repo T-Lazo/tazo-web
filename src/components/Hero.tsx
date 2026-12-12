@@ -199,7 +199,7 @@ export default function Hero() {
           animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ delay: 0.7, duration: 0.9, ease: "easeOut" }}
         >
-          <span className="text-sm tracking-wide" style={{ color: "rgba(232,232,232,0.45)" }}>
+          <span className="text-sm tracking-wide text-dim/80">
             I&apos;m currently
           </span>
           <AnimatePresence mode="wait">

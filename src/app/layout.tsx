@@ -66,7 +66,6 @@ export default function RootLayout({
           // Built from our own constants only, never user input
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
         />
-        <div className="noise" />
         <SmoothScroll>
           <Loader>{children}</Loader>
         </SmoothScroll>
