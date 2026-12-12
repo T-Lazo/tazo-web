@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>TJ Lazo</title>
+  <rect width="256" height="256" rx="56" fill="#0D1A14"/>
+  <path fill="#FFFFFF" d="M41 46h112v30h-42v134H81V76H41V46Z"/>
+  <path fill="#FFFFFF" d="M181 102h30v54c0 38-28 58-64 58h-14v-30h14c20 0 34-12 34-30v-52Z"/>
+  <circle fill="#D4AF37" cx="196" cy="61" r="20"/>
+</svg>

@@ -36,6 +36,16 @@ export default async function OpengraphImage() {
           background: "radial-gradient(ellipse 70% 80% at 50% 50%, #1D6142 0%, #0D1A14 60%, #060E09 100%)",
         }}
       >
+        <svg
+          width="48"
+          height="48"
+          viewBox="0 0 256 256"
+          style={{ position: "absolute", top: 48, left: 56 }}
+        >
+          <path fill="#FFFFFF" d="M41 46h112v30h-42v134H81V76H41V46Z" />
+          <path fill="#FFFFFF" d="M181 102h30v54c0 38-28 58-64 58h-14v-30h14c20 0 34-12 34-30v-52Z" />
+          <circle fill="#D4AF37" cx="196" cy="61" r="20" />
+        </svg>
         <div style={{ fontSize: 24, letterSpacing: 7, textTransform: "uppercase", color: "#8A9E93" }}>
           ISE Student · University of Limerick
         </div>
