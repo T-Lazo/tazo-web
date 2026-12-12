@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import { memo, useState, useEffect } from "react";
 import { useLoader, type HeadlineGlide } from "@/components/loader/Loader";
+import ShinyText from "@/components/bits/ShinyText";
 
 const ShaderGradientCanvas = dynamic(
   () => import("@shadergradient/react").then((m) => m.ShaderGradientCanvas),
@@ -226,8 +227,15 @@ export default function Hero() {
         animate={{ opacity: revealed ? 1 : 0 }}
         transition={{ delay: 1.4, duration: 1 }}
       >
-        <span className="text-dim text-[10px] tracking-[0.3em] uppercase font-sans">
-          Scroll
+        <span className="text-[10px] tracking-[0.3em] uppercase font-sans">
+          <ShinyText
+            text="Scroll"
+            color="#8A9E93"
+            shineColor="#D4AF37"
+            speed={3.2}
+            delay={1.8}
+            shineWidth={48}
+          />
         </span>
       </motion.div>
     </section>

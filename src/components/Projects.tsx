@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import SpotlightCard from "@/components/bits/SpotlightCard";
+import Magnet from "@/components/bits/Magnet";
 
 type Project = {
   title: string
@@ -155,7 +157,14 @@ function ProjectCard({ project, onView }: { project: Project; onView: () => void
   const buttonLabel = project.pdfUrl ? "View slides" : "View photos";
 
   return (
-    <div className="p-6 rounded-xl bg-surface border-l-2 border-l-accent border border-edge hover:bg-edge transition-colors duration-200 group">
+    <SpotlightCard
+      spotlightColor="#D4AF37"
+      intensity={0.09}
+      borderGlow={0.45}
+      proximity={90}
+      spotlightSize={280}
+      className="p-6 rounded-xl border-l-2 border-l-accent group"
+    >
       <div className="flex items-start justify-between gap-4 mb-3">
         <h3 className="text-white font-semibold font-serif text-lg group-hover:text-white/90 transition-colors">
           {project.title}
@@ -179,27 +188,29 @@ function ProjectCard({ project, onView }: { project: Project; onView: () => void
         </div>
 
         {hasMedia && (
-          <button
-            onClick={onView}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-sans text-dim hover:text-white border border-edge hover:border-accent/40 px-3 py-1.5 rounded-md transition-colors"
-          >
-            {project.pdfUrl ? (
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <rect x="1.5" y="1" width="9" height="10" rx="1" stroke="currentColor" strokeWidth="1.2" />
-                <path d="M3.5 4h5M3.5 6.5h5M3.5 9h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <rect x="1" y="2" width="10" height="8" rx="1" stroke="currentColor" strokeWidth="1.2" />
-                <circle cx="4" cy="5" r="1" stroke="currentColor" strokeWidth="1.2" />
-                <path d="M1 8.5l2.5-2 2 1.5 2-2.5 2.5 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-            {buttonLabel}
-          </button>
+          <Magnet padding={28} magnetStrength={4} maxOffset={6} wrapperClassName="shrink-0">
+            <button
+              onClick={onView}
+              className="flex items-center gap-1.5 text-xs font-sans text-dim hover:text-white border border-edge hover:border-accent/40 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            >
+              {project.pdfUrl ? (
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <rect x="1.5" y="1" width="9" height="10" rx="1" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M3.5 4h5M3.5 6.5h5M3.5 9h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <rect x="1" y="2" width="10" height="8" rx="1" stroke="currentColor" strokeWidth="1.2" />
+                  <circle cx="4" cy="5" r="1" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M1 8.5l2.5-2 2 1.5 2-2.5 2.5 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              {buttonLabel}
+            </button>
+          </Magnet>
         )}
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
 
