@@ -46,7 +46,7 @@ export default function Socials() {
 
   return (
     <section className="flex flex-col gap-3 py-2">
-      <h2 className="text-sm font-semibold tracking-wide text-accent-text font-sans mb-4">Connect</h2>
+      <h2 className="text-2xl font-medium text-white font-serif text-center mb-6">Connect</h2>
       {socials.map((social) => (
         <SpotlightCard
           key={social.label}

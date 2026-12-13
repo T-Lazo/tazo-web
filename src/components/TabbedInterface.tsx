@@ -14,7 +14,7 @@ export default function TabbedInterface() {
     <div className="w-full max-w-3xl mx-auto px-6 pt-20 pb-32">
 
       {/* Tab bar */}
-      <div role="tablist" aria-label="Portfolio sections" className="flex gap-8 border-b border-edge mb-14">
+      <div role="tablist" aria-label="Portfolio sections" className="flex justify-center gap-10 border-b border-edge mb-14">
         {tabs.map((tab) => (
           <button
             key={tab.id}
