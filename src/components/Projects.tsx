@@ -56,6 +56,7 @@ const projects: Project[] = [
     description: "Ethereum-based event ticketing dapp built primarily to learn how blockchain works under the hood. Tickets are an ERC-20 token, via OpenZeppelin, deployed to the Sepolia testnet. Attendees send SETH to a payable buyTicket() solidity function to purchase one, and can return it to reclaim their SETH. The app supports wallet creation with password-encrypted keystore export, MetaMask-based purchases and returns, and dedicated doorman and venue views for verifying tickets and tracking sales.",
     tags: ["Solidity", "Web3.js", "MetaMask", "Ethereum", "OpenZeppelin", "ERC-20", "Sepolia Testnet", "JavaScript"],
     status: "Archived",
+    images: ["/blicket-home.png"],
   },
   {
     title: "Product Analysis & Concept Design",
