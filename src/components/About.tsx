@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const bio = `I'm TJ Lazo, a 3rd Year Immersive Software Engineering student at the University of Limerick. I've interned at Analog Devices and Avtrain, and I enjoy picking up new tools and learning from the people I build with.`
+const bio = `I'm TJ Lazo, a 3rd Year Immersive Software Engineering student at the University of Limerick. I've interned at Analog Devices and Avtrain. I'm an early adopter at heart, always testing new tools, obsessing over tech, designing and building things that feel good to use, and travelling whenever I get the chance.`
 
 const skills = [
   "Python", "Java", "Kotlin", "C", "C++", "Scala", "Bash", "Supabase",
