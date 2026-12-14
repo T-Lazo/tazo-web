@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, FileText, Github, Image as ImageIcon, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, Github, Image as ImageIcon, X } from "lucide-react";
 import { useLenis } from "lenis/react";
 import SpotlightCard from "@/components/bits/SpotlightCard";
 import Magnet from "@/components/bits/Magnet";
@@ -80,15 +80,41 @@ const cardAccent: Record<Project["status"], string> = {
   "Archived": "border-l-edge",
 }
 
+const slideVariants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir >= 0 ? 18 : -18 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir >= 0 ? -18 : 18 }),
+};
+
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
-  const [activeImg, setActiveImg] = useState(0);
+  const [[activeImg, direction], setImageState] = useState<[number, number]>([0, 0]);
   const lenis = useLenis();
   const images = project.images ?? [];
   const multi = images.length > 1;
 
+  const goPrev = useCallback(() => {
+    setImageState(([idx]) => [(idx - 1 + images.length) % images.length, -1]);
+  }, [images.length]);
+
+  const goNext = useCallback(() => {
+    setImageState(([idx]) => [(idx + 1) % images.length, 1]);
+  }, [images.length]);
+
+  const goTo = useCallback((target: number) => {
+    setImageState(([idx]) => (target === idx ? [idx, 0] : [target, target > idx ? 1 : -1]));
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (multi && e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      }
+      if (multi && e.key === "ArrowRight") {
+        e.preventDefault();
+        goNext();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     lenis?.stop();
@@ -96,7 +122,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
       window.removeEventListener("keydown", onKeyDown);
       lenis?.start();
     };
-  }, [lenis, onClose]);
+  }, [lenis, onClose, multi, goPrev, goNext]);
 
   return (
     <motion.div
@@ -112,7 +138,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
 
       <motion.div
-        className="relative z-10 flex flex-col w-full max-w-3xl max-h-[80vh] rounded-2xl bg-surface border border-edge overflow-hidden"
+        className="relative z-10 flex flex-col w-full max-w-3xl max-h-[85vh] rounded-2xl bg-surface border border-edge overflow-hidden"
         initial={{ scale: 0.96, opacity: 0, y: 8 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.96, opacity: 0, y: 8 }}
@@ -125,6 +151,11 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             {project.status !== "Live" && (
               <span className="shrink-0 text-xs font-sans text-dim/80">
                 {project.status}
+              </span>
+            )}
+            {multi && (
+              <span className="shrink-0 text-xs font-sans tabular-nums text-dim bg-canvas/80 border border-edge px-2 py-0.5 rounded-full">
+                {activeImg + 1} / {images.length}
               </span>
             )}
           </div>
@@ -189,28 +220,68 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
           {images.length > 0 && (
             <>
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeImg}
-                  src={images[activeImg]}
-                  alt={`${project.title} — photo ${activeImg + 1}`}
-                  className="w-full rounded-lg border border-edge object-contain"
-                  initial={{ opacity: 0, x: 12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -12 }}
-                  transition={{ duration: 0.2 }}
-                />
-              </AnimatePresence>
+              <div className="flex items-center gap-2 sm:gap-3">
+                {multi && (
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous photo"
+                    title="Previous photo (Left arrow)"
+                    className="shrink-0 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/80 border border-edge text-body/80 hover:text-white hover:border-accent-text/50 hover:bg-accent/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-text/60"
+                  >
+                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </button>
+                )}
+
+                <div
+                  className={`flex-1 min-w-0 flex items-center justify-center overflow-hidden rounded-lg border border-edge ${
+                    multi ? "bg-canvas/60 min-h-[240px] sm:min-h-[340px]" : "bg-canvas/30"
+                  }`}
+                >
+                  <AnimatePresence mode="wait" custom={direction}>
+                    <motion.img
+                      key={activeImg}
+                      src={images[activeImg]}
+                      alt={`${project.title} — photo ${activeImg + 1} of ${images.length}`}
+                      custom={direction}
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className="w-full max-h-[58vh] object-contain"
+                    />
+                  </AnimatePresence>
+                </div>
+
+                {multi && (
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next photo"
+                    title="Next photo (Right arrow)"
+                    className="shrink-0 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/80 border border-edge text-body/80 hover:text-white hover:border-accent-text/50 hover:bg-accent/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-text/60"
+                  >
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </button>
+                )}
+              </div>
 
               {/* Thumbnail strip — only shown when there are multiple images */}
               {multi && (
-                <div className="flex gap-2 justify-center pt-1">
+                <div className="flex items-center justify-center gap-2 pt-1">
                   {images.map((src, i) => (
                     <button
                       key={src}
-                      onClick={() => setActiveImg(i)}
-                      className={`rounded-md overflow-hidden border transition-colors ${i === activeImg ? "border-accent/60" : "border-edge hover:border-dim/40"
-                        }`}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`View photo ${i + 1} of ${images.length}`}
+                      aria-current={i === activeImg ? "true" : undefined}
+                      className={`rounded-md overflow-hidden border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-text/60 ${
+                        i === activeImg
+                          ? "border-accent-text ring-1 ring-accent-text/40 opacity-100"
+                          : "border-edge opacity-55 hover:opacity-90 hover:border-dim/50"
+                      }`}
                     >
                       <img src={src} alt="" className="w-16 h-10 object-cover" />
                     </button>
@@ -226,8 +297,13 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 }
 
 function ProjectCard({ project, onView }: { project: Project; onView: () => void }) {
-  const hasMedia = project.pdfUrl || (project.images && project.images.length > 0);
-  const buttonLabel = project.pdfUrl ? "View slides" : "View photos";
+  const imageCount = project.images?.length ?? 0;
+  const hasMedia = Boolean(project.pdfUrl || imageCount > 0);
+  const buttonLabel = project.pdfUrl
+    ? "View slides"
+    : imageCount > 1
+      ? `View photos (${imageCount})`
+      : "View photo";
   const isLive = project.status === "Live";
 
   return (
