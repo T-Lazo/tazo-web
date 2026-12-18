@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useSpring, useScroll, useTransform } from "framer-motion";
 import { memo, useState, useEffect } from "react";
 import { useLoader, type HeadlineGlide } from "@/components/loader/Loader";
 import ShinyText from "@/components/bits/ShinyText";
@@ -114,6 +114,9 @@ export default function Hero() {
   const glowX = useSpring(rawX, { stiffness: 1500, damping: 25, mass: 0.3 }); //more stiffness = less lag, more damping = more lag
   const glowY = useSpring(rawY, { stiffness: 1500, damping: 25, mass: 0.3 });
   const [glowVisible, setGlowVisible] = useState(false);
+  const { scrollY } = useScroll();
+  const scrollCueOpacity = useTransform(scrollY, [0, 120], [1, 0]);
+  const scrollCueY = useTransform(scrollY, [0, 120], [0, -10]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -220,23 +223,28 @@ export default function Hero() {
       {/* Bottom fade into solid section */}
       <div className="absolute bottom-0 left-0 right-0 z-10 h-40 pointer-events-none bg-gradient-to-b from-transparent to-canvas" />
 
-      {/* Scroll label — the journey's dot peeks in just below it and acts as the cue */}
+      {/* Scroll label — fades out smoothly as soon as scrolling begins so it never collides with the journey */}
       <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: revealed ? 1 : 0 }}
-        transition={{ delay: 1.4, duration: 1 }}
+        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 z-20"
+        style={{ opacity: scrollCueOpacity, y: scrollCueY }}
       >
-        <span className="text-[10px] tracking-[0.3em] uppercase font-sans">
-          <ShinyText
-            text="Scroll"
-            color="#8A9E93"
-            shineColor="#D4AF37"
-            speed={3.2}
-            delay={1.8}
-            shineWidth={48}
-          />
-        </span>
+        <motion.div
+          className="flex flex-col items-center gap-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: revealed ? 1 : 0 }}
+          transition={{ delay: 1.4, duration: 1 }}
+        >
+          <span className="text-[10px] tracking-[0.3em] uppercase font-sans">
+            <ShinyText
+              text="Scroll"
+              color="#8A9E93"
+              shineColor="#D4AF37"
+              speed={3.2}
+              delay={1.8}
+              shineWidth={48}
+            />
+          </span>
+        </motion.div>
       </motion.div>
     </section>
   );

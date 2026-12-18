@@ -420,13 +420,23 @@ export default function Journey() {
             className="absolute left-0 top-0"
             style={{ x: camX, y: camY, width: geo.width, height: geo.height }}
           >
-            {/* Road: dotted ahead, solid gold behind */}
+            {/* Road: dotted ahead, solid gold behind (both taper softly at the origin) */}
             <svg aria-hidden width={geo.width} height={geo.height} className="absolute left-0 top-0 overflow-visible">
+              <defs>
+                <linearGradient id="journey-gold-road" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="90">
+                  <stop offset="0%" stopColor={tint} stopOpacity="0" />
+                  <stop offset="45%" stopColor={tint} stopOpacity="0.45" />
+                  <stop offset="100%" stopColor={tint} stopOpacity="0.85" />
+                </linearGradient>
+                <linearGradient id="journey-dotted-road" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="48">
+                  <stop offset="0%" stopColor="#8A9E93" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#8A9E93" stopOpacity="0.4" />
+                </linearGradient>
+              </defs>
               <path
                 d={geo.path}
                 fill="none"
-                stroke="currentColor"
-                className="text-dim/40"
+                stroke="url(#journey-dotted-road)"
                 strokeWidth={1.5}
                 strokeLinecap="round"
                 strokeDasharray="0.5 9"
@@ -434,8 +444,7 @@ export default function Journey() {
               <motion.path
                 d={geo.path}
                 fill="none"
-                stroke={tint}
-                strokeOpacity={0.85}
+                stroke="url(#journey-gold-road)"
                 strokeWidth={1.5}
                 strokeLinecap="round"
                 style={{ pathLength: drawn }}
