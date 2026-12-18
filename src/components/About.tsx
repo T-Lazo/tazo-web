@@ -142,22 +142,75 @@ function SkillPills({ reduce }: { reduce: boolean }) {
   );
 }
 
-export default function About() {
-  const reduce = useReducedMotion() ?? false;
+function AmbientVideo({ reduce }: { reduce: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (reduce) return;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId: number | null = null;
+    let lastDraw = 0;
+
+    const draw = (now: number) => {
+      rafId = requestAnimationFrame(draw);
+      if (now - lastDraw < 100) return;
+      if (document.hidden || video.readyState < 2) return;
+      lastDraw = now;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [reduce]);
 
   return (
-    <div className="flex flex-col gap-16">
-
-      {/* Bio */}
-      <p className="text-body leading-relaxed text-center max-w-2xl mx-auto">{bio}</p>
+    <div className="relative group w-full">
+      {/* Soft ambient bleed behind the video frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-12 -inset-y-10 z-0"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 68% 66% at 50% 50%, black 26%, transparent 76%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 68% 66% at 50% 50%, black 26%, transparent 76%)",
+        }}
+      >
+        {/* Warm amber base glow (immediate before first frame & for reduced motion) */}
+        <div
+          className="absolute inset-0 opacity-85 group-hover:opacity-100 transition-opacity duration-500"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 68% 62% at 50% 52%, rgba(214, 134, 58, 0.17) 0%, rgba(168, 94, 38, 0.08) 46%, transparent 74%)",
+          }}
+        />
+        {/* Live frame-synced ambient halo sampled at 16x9 */}
+        {!reduce && (
+          <canvas
+            ref={canvasRef}
+            width={16}
+            height={9}
+            className="w-full h-full object-cover blur-[64px] saturate-150 scale-105 opacity-30 group-hover:opacity-45 transition-opacity duration-500"
+          />
+        )}
+      </div>
 
       {/* Cinematography video snippet — add your clip to /public/clip.mp4 */}
       <motion.div
-        className="w-full aspect-video rounded-xl overflow-hidden border border-white/[0.08] bg-surface opacity-85 hover:opacity-100 transition-opacity duration-300"
+        className="relative z-10 w-full aspect-video rounded-xl overflow-hidden border border-white/[0.1] bg-surface opacity-90 group-hover:opacity-100 transition-opacity duration-300 shadow-[0_24px_64px_-18px_rgba(0,0,0,0.85)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent"
         whileHover={reduce ? undefined : { scale: 1.02 }}
         transition={{ type: "spring", stiffness: 220, damping: 18, mass: 0.8 }}
       >
         <video
+          ref={videoRef}
           className="w-full h-full object-cover"
           autoPlay
           muted
@@ -167,6 +220,20 @@ export default function About() {
           <source src="/clip.mp4" type="video/mp4" />
         </video>
       </motion.div>
+    </div>
+  );
+}
+
+export default function About() {
+  const reduce = useReducedMotion() ?? false;
+
+  return (
+    <div className="flex flex-col gap-16">
+
+      {/* Bio */}
+      <p className="text-body leading-relaxed text-center max-w-2xl mx-auto">{bio}</p>
+
+      <AmbientVideo reduce={reduce} />
 
       {/* Skills */}
       <section className="pt-12 border-t border-white/[0.08]">
