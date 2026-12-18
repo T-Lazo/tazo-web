@@ -126,7 +126,7 @@ export const journeyConfig = {
     text: "The journey so far",
     eyebrow: "2024 — Now",
     style: "fill" as "fill" | "outline", // "outline" = thin gold outline instead of solid letters
-    opacity: 0.14,
+    opacity: 0.28,
     speed: 0.6, // relative to the road; < 1 drifts slower, so it feels further back
     // Extra road before the first milestone so the title has room, as a fraction of the screen height
     space: 0.6,
