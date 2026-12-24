@@ -20,6 +20,15 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "Kawayan Indigo",
+    description: "Work-in-progress storefront redesign for Kawayan Indigo, a Dublin label making raw selvedge denim to order. The site is live to browse but not in use yet. The focus is a cleaner, faster and more accessible shopping experience on desktop and mobile.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Base UI", "Radix Icons", "Adobe Leonardo", "Vercel"],
+    status: "In Progress",
+    liveUrl: "https://kawayan-indigo.vercel.app",
+    repoUrl: "https://github.com/T-Lazo/kawayan-indigo",
+    images: ["/kawayan-indigo.jpg"],
+  },
+  {
     title: "AI Arena",
     description: "Gamified pixel-art AI leaderboard that turns LiveBench benchmark releases into plain-English rankings while keeping every real score visible. A Python and Pydantic pipeline polls LiveBench hourly via GitHub Actions, validates new releases, and updates the React + Vite frontend automatically.",
     tags: ["React", "TypeScript", "Vite", "Python", "Pydantic", "GitHub Actions", "Vercel"],
@@ -304,7 +313,8 @@ function ProjectCard({ project, onView }: { project: Project; onView: () => void
     : imageCount > 1
       ? `View photos (${imageCount})`
       : "View photo";
-  const isLive = project.status === "Live";
+  // Gold marks anything you can visit, including a live site that is still in progress
+  const isLive = project.status === "Live" || Boolean(project.liveUrl);
 
   return (
     <SpotlightCard
@@ -313,7 +323,7 @@ function ProjectCard({ project, onView }: { project: Project; onView: () => void
       borderGlow={isLive ? 0.5 : 0.35}
       proximity={90}
       spotlightSize={280}
-      className={`p-6 rounded-xl border-l-2 ${cardAccent[project.status]} group`}
+      className={`p-6 rounded-xl border-l-2 ${isLive ? cardAccent.Live : cardAccent[project.status]} group`}
     >
       <div className="flex items-start justify-between gap-4 mb-3">
         <h3 className="font-semibold font-serif text-lg">
@@ -333,7 +343,7 @@ function ProjectCard({ project, onView }: { project: Project; onView: () => void
           )}
         </h3>
 
-        {!isLive && (
+        {project.status !== "Live" && (
           <span className="shrink-0 text-xs font-sans text-dim/75 pt-1">
             {project.status}
           </span>
