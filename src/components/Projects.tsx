@@ -20,6 +20,14 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "Kindling",
+    description: "Campfire-themed film picker for two people who can't agree on what to watch. You each swipe through the same films, then see the ones you both kept. Built around what's actually streaming in Ireland, with IMDb and Rotten Tomatoes scores alongside.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Base UI", "Motion", "TMDB API", "Vercel"],
+    status: "In Progress",
+    liveUrl: "https://kindling-plum.vercel.app",
+    images: ["/kindling.jpg"],
+  },
+  {
     title: "Kawayan Indigo",
     description: "Work-in-progress storefront redesign for Kawayan Indigo, a Dublin label making raw selvedge denim to order. The site is live to browse but not in use yet. The focus is a cleaner, faster and more accessible shopping experience on desktop and mobile.",
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Base UI", "Radix Icons", "Adobe Leonardo", "Vercel"],
